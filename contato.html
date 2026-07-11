@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contato — Bella's Serva's Boutique Store</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">Bella's <em>Serva's</em></a>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <a href="index.html">Início</a>
+      <a href="produtos.html">Produtos</a>
+      <a href="sobre.html">Quem Somos</a>
+      <a href="contato.html" class="active">Contato</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+    <div class="header-icons">
+      <a href="https://www.instagram.com/bellas_servas" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+      <a href="carrinho.html" aria-label="Carrinho de compras">🛍<span class="cart-count">0</span></a>
+      <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="page-header"><div class="container"><div class="breadcrumb">Início / Contato</div><h1>Fale Conosco</h1></div></div>
+
+<section class="section">
+  <div class="container" style="max-width:700px;">
+    <p style="text-align:center; color:var(--ink-soft); margin-bottom:2rem;">Tem uma dúvida sobre um produto, pedido ou troca? Escreva para nós, respondemos o mais rápido possível.</p>
+    <form id="form-contato">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="c-nome">Nome</label>
+          <input type="text" id="c-nome" required>
+        </div>
+        <div class="form-group">
+          <label for="c-email">E-mail</label>
+          <input type="email" id="c-email" required>
+        </div>
+        <div class="form-group full">
+          <label for="c-assunto">Assunto</label>
+          <select id="c-assunto">
+            <option>Dúvida sobre produto</option>
+            <option>Status do pedido</option>
+            <option>Troca ou devolução</option>
+            <option>Outro assunto</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label for="c-mensagem">Mensagem</label>
+          <textarea id="c-mensagem" required></textarea>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:1.4rem;">Enviar Mensagem</button>
+    </form>
+
+    <div class="text-center mt-lg">
+      <p style="color:var(--ink-soft);">Prefere falar direto?</p>
+      <p style="font-family:var(--font-display); font-style:italic; font-size:1.2rem; margin-top:0.4rem;">
+        <a href="https://wa.me/5591981440163" target="_blank" rel="noopener">WhatsApp: +55 91 98144-0163</a>
+      </p>
+      <p style="color:var(--ink-soft);"><a href="mailto:bellasservas@gmail.com">bellasservas@gmail.com</a> · Seg a Sex, 9h às 18h</p>
+      <p style="margin-top:0.6rem;">
+        <a href="https://www.instagram.com/bellas_servas" target="_blank" rel="noopener" class="btn btn-outline" style="margin-top:0.6rem;">Seguir no Instagram</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>&copy; <span class="footer-year"></span> Bella's Serva's Boutique Store. Todos os direitos reservados.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="cart.js"></script>
+<script src="main.js"></script>
+<script>
+  document.getElementById("form-contato").addEventListener("submit", (e) => {
+    e.preventDefault();
+    mostrarToast("Mensagem enviada! Retornaremos em breve.");
+    e.target.reset();
+  });
+</script>
+</body>
+</html>

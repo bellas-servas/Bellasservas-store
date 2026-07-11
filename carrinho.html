@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrinho — Bella's Serva's Boutique Store</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">Bella's <em>Serva's</em></a>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <a href="index.html">Início</a>
+      <a href="produtos.html">Produtos</a>
+      <a href="sobre.html">Quem Somos</a>
+      <a href="contato.html">Contato</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+    <div class="header-icons">
+      <a href="https://www.instagram.com/bellas_servas" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+      <a href="carrinho.html" aria-label="Carrinho de compras">🛍<span class="cart-count">0</span></a>
+      <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="page-header">
+  <div class="container"><h1>Seu Carrinho</h1></div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="cart-layout">
+      <div id="cart-items"></div>
+      <div class="summary-card">
+        <h3>Resumo do Pedido</h3>
+        <div class="summary-row"><span>Subtotal</span><span id="sum-subtotal"></span></div>
+        <div class="summary-row" id="row-desconto" style="display:none;"><span>Desconto</span><span id="sum-desconto"></span></div>
+        <div class="summary-row"><span>Frete</span><span id="sum-frete"></span></div>
+        <div class="coupon-row">
+          <input type="text" id="input-cupom" placeholder="Código do cupom">
+          <button class="btn btn-outline" id="btn-cupom">Aplicar</button>
+        </div>
+        <div class="summary-row total"><span>Total</span><span id="sum-total"></span></div>
+        <button class="btn btn-primary btn-block" id="btn-checkout" style="margin-top:1.2rem;">Finalizar Pedido</button>
+        <a href="produtos.html" class="btn btn-outline btn-block" style="margin-top:0.7rem;">Continuar Comprando</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>&copy; <span class="footer-year"></span> Bella's Serva's Boutique Store. Todos os direitos reservados.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="cart.js"></script>
+<script src="main.js"></script>
+<script>
+  function renderCarrinho() {
+    const itens = Cart.itens();
+    const container = document.getElementById("cart-items");
+
+    if (itens.length === 0) {
+      container.innerHTML = `<div class="empty-state"><p>Seu carrinho está vazio.</p><a href="produtos.html" class="btn btn-primary" style="margin-top:1rem;">Ver Produtos</a></div>`;
+    } else {
+      container.innerHTML = itens.map((item, index) => {
+        const produto = PRODUCTS.find(p => p.id === item.produtoId);
+        if (!produto) return "";
+        const preco = produto.precoPromo ?? produto.preco;
+        return `
+          <div class="cart-item">
+            <div class="placeholder-art cart-thumb"></div>
+            <div>
+              <h3>${produto.nome}</h3>
+              <div class="meta">Tam. ${item.tamanho} · Cor: ${item.cor}</div>
+              <div class="qty-control">
+                <button onclick="mudarQtd(${index}, -1)">−</button>
+                <span>${item.quantidade}</span>
+                <button onclick="mudarQtd(${index}, 1)">+</button>
+              </div>
+              <a class="remove-link" onclick="removerItem(${index})">Remover</a>
+            </div>
+            <div class="item-total">${formatarPreco(preco * item.quantidade)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("sum-subtotal").textContent = formatarPreco(Cart.subtotal());
+    document.getElementById("sum-frete").textContent = Cart.itens().length === 0 ? "—" : (Cart.frete() === 0 ? "Grátis" : formatarPreco(Cart.frete()));
+    document.getElementById("sum-total").textContent = formatarPreco(Cart.total());
+    const desconto = Cart.descontoValor();
+    document.getElementById("row-desconto").style.display = desconto > 0 ? "flex" : "none";
+    if (desconto > 0) document.getElementById("sum-desconto").textContent = "-" + formatarPreco(desconto);
+    document.getElementById("btn-checkout").disabled = itens.length === 0;
+  }
+
+  function mudarQtd(index, delta) {
+    const itens = Cart.itens();
+    Cart.atualizarQuantidade(index, itens[index].quantidade + delta);
+    renderCarrinho();
+  }
+  function removerItem(index) {
+    Cart.remover(index);
+    renderCarrinho();
+  }
+
+  document.getElementById("btn-cupom").addEventListener("click", () => {
+    const resultado = Cart.aplicarCupom(document.getElementById("input-cupom").value);
+    mostrarToast(resultado.ok ? "Cupom aplicado com sucesso!" : "Cupom inválido.");
+    renderCarrinho();
+  });
+
+  document.getElementById("btn-checkout").addEventListener("click", () => {
+    window.location.href = "checkout.html";
+  });
+
+  renderCarrinho();
+</script>
+</body>
+</html>

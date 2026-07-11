@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">Produto — Bella's Serva's Boutique Store</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .product-detail { display:grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items:flex-start; }
+  @media (max-width: 860px) { .product-detail { grid-template-columns: 1fr; } }
+  .gallery-main { aspect-ratio: 3/4; margin-bottom: 0.8rem; }
+  .gallery-thumbs { display:flex; gap:0.6rem; }
+  .gallery-thumbs .placeholder-art { aspect-ratio: 3/4; }
+  .gallery-thumbs button { width: 70px; border: 1px solid var(--line); }
+  .option-group { margin-bottom: 1.4rem; }
+  .option-group h4 { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--ink-soft); margin-bottom:0.6rem; }
+  .option-pills { display:flex; gap:0.6rem; flex-wrap:wrap; }
+  .option-pill { padding:0.5rem 1rem; border:1px solid var(--line); font-size:0.85rem; }
+  .option-pill.selected { border-color: var(--ink); background: var(--ink); color: var(--cream); }
+  .stock-note { font-size:0.82rem; color: var(--ink-soft); margin-bottom:1.4rem; }
+  .qty-row { display:flex; align-items:center; gap:1rem; margin-bottom:1.4rem; }
+  .detail-actions { display:flex; gap:0.8rem; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">Bella's <em>Serva's</em></a>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <a href="index.html">Início</a>
+      <a href="produtos.html">Produtos</a>
+      <a href="sobre.html">Quem Somos</a>
+      <a href="contato.html">Contato</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+    <div class="header-icons">
+      <a href="https://www.instagram.com/bellas_servas" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+      <a href="carrinho.html" aria-label="Carrinho de compras">🛍<span class="cart-count">0</span></a>
+      <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <div class="breadcrumb"><a href="produtos.html">Produtos</a> / <span id="breadcrumb-nome"></span></div>
+    <div class="product-detail" id="detail-root"></div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>&copy; <span class="footer-year"></span> Bella's Serva's Boutique Store. Todos os direitos reservados.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="cart.js"></script>
+<script src="main.js"></script>
+<script>
+  const id = new URLSearchParams(window.location.search).get("id");
+  const produto = PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
+  document.getElementById("page-title").textContent = produto.nome + " — Bella's Serva's Boutique Store";
+  document.getElementById("breadcrumb-nome").textContent = produto.nome;
+
+  let tamanhoSelecionado = produto.tamanhos[0];
+  let corSelecionada = produto.cores[0];
+  let quantidade = 1;
+
+  function render() {
+    const precoAtual = produto.precoPromo ?? produto.preco;
+    document.getElementById("detail-root").innerHTML = `
+      <div class="gallery">
+        <div class="placeholder-art gallery-main"></div>
+        <div class="gallery-thumbs">
+          ${Array.from({length: produto.imagens}).map(() => `<button class="placeholder-art" style="height:70px;"></button>`).join("")}
+        </div>
+      </div>
+      <div class="detail-info">
+        <div class="product-cat">${produto.categoria}</div>
+        <h1 style="font-style:italic; font-weight:400; font-size:1.9rem; margin:0.4rem 0 0.8rem;">${produto.nome}</h1>
+        <div class="product-price" style="margin-bottom:1.2rem;">
+          <span class="price-current" style="font-size:1.4rem;">${formatarPreco(precoAtual)}</span>
+          ${produto.precoPromo ? `<span class="price-old">${formatarPreco(produto.preco)}</span>` : ""}
+        </div>
+        <p style="color:var(--ink-soft); margin-bottom:1.6rem;">${produto.descricao}</p>
+
+        <div class="option-group">
+          <h4>Tamanho</h4>
+          <div class="option-pills">
+            ${produto.tamanhos.map(t => `<button class="option-pill ${t === tamanhoSelecionado ? "selected" : ""}" data-tamanho="${t}">${t}</button>`).join("")}
+          </div>
+        </div>
+
+        <div class="option-group">
+          <h4>Cor</h4>
+          <div class="option-pills">
+            ${produto.cores.map(c => `<button class="option-pill ${c === corSelecionada ? "selected" : ""}" data-cor="${c}">${c}</button>`).join("")}
+          </div>
+        </div>
+
+        <p class="stock-note">${produto.estoque > 0 ? `${produto.estoque} unidades em estoque` : "Produto esgotado"}</p>
+
+        <div class="qty-row">
+          <div class="qty-control">
+            <button id="qty-menos">−</button>
+            <span id="qty-valor">${quantidade}</span>
+            <button id="qty-mais">+</button>
+          </div>
+        </div>
+
+        <div class="detail-actions">
+          <button class="btn btn-primary btn-block" id="btn-comprar" ${produto.estoque === 0 ? "disabled" : ""}>Comprar Agora</button>
+          <button class="btn btn-outline" id="btn-add" ${produto.estoque === 0 ? "disabled" : ""}>Adicionar</button>
+          <button class="btn btn-outline" id="btn-fav" aria-label="Favoritar">${Favorites.eFavorito(produto.id) ? "♥" : "♡"}</button>
+        </div>
+      </div>
+    `;
+
+    document.querySelectorAll("[data-tamanho]").forEach(btn => {
+      btn.addEventListener("click", () => { tamanhoSelecionado = btn.dataset.tamanho; render(); });
+    });
+    document.querySelectorAll("[data-cor]").forEach(btn => {
+      btn.addEventListener("click", () => { corSelecionada = btn.dataset.cor; render(); });
+    });
+    document.getElementById("qty-mais").addEventListener("click", () => { quantidade++; render(); });
+    document.getElementById("qty-menos").addEventListener("click", () => { quantidade = Math.max(1, quantidade - 1); render(); });
+    document.getElementById("btn-add").addEventListener("click", () => {
+      Cart.adicionar(produto.id, tamanhoSelecionado, corSelecionada, quantidade);
+      mostrarToast(`${produto.nome} adicionado ao carrinho`);
+    });
+    document.getElementById("btn-comprar").addEventListener("click", () => {
+      Cart.adicionar(produto.id, tamanhoSelecionado, corSelecionada, quantidade);
+      window.location.href = "carrinho.html";
+    });
+    document.getElementById("btn-fav").addEventListener("click", (e) => {
+      const ativo = Favorites.alternar(produto.id);
+      e.target.textContent = ativo ? "♥" : "♡";
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finalizar Pedido — Bella's Serva's Boutique Store</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">Bella's <em>Serva's</em></a>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <a href="index.html">Início</a>
+      <a href="produtos.html">Produtos</a>
+      <a href="sobre.html">Quem Somos</a>
+      <a href="contato.html">Contato</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+    <div class="header-icons">
+      <a href="https://www.instagram.com/bellas_servas" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+      <a href="carrinho.html" aria-label="Carrinho de compras">🛍<span class="cart-count">0</span></a>
+      <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="page-header"><div class="container"><h1>Finalizar Pedido</h1></div></div>
+
+<section class="section">
+  <div class="container cart-layout">
+    <div>
+      <h3 style="font-style:italic; font-weight:400; margin-bottom:1.2rem;">Seus dados</h3>
+      <form id="form-checkout">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="nome">Nome completo</label>
+            <input type="text" id="nome" required>
+          </div>
+          <div class="form-group">
+            <label for="telefone">WhatsApp / Telefone</label>
+            <input type="tel" id="telefone" required>
+          </div>
+          <div class="form-group">
+            <label for="email">E-mail</label>
+            <input type="email" id="email">
+          </div>
+          <div class="form-group full">
+            <label for="endereco">Endereço completo</label>
+            <input type="text" id="endereco" placeholder="Rua, número, bairro, cidade, estado, CEP" required>
+          </div>
+          <div class="form-group full">
+            <label for="pagamento">Forma de pagamento preferida</label>
+            <select id="pagamento">
+              <option>Pix</option>
+              <option>Cartão de Crédito</option>
+              <option>Boleto</option>
+            </select>
+          </div>
+        </div>
+        <p style="color:var(--ink-soft); font-size:0.85rem; margin-top:1.2rem;">
+          Ao finalizar, seus dados e o resumo do pedido serão enviados via WhatsApp para combinarmos o pagamento (${'Pix, cartão ou boleto'}) e a entrega diretamente com você.
+        </p>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:1.4rem;">Enviar Pedido pelo WhatsApp</button>
+      </form>
+    </div>
+
+    <div class="summary-card">
+      <h3>Resumo do Pedido</h3>
+      <div id="resumo-itens" style="margin-bottom:1rem;"></div>
+      <div class="summary-row"><span>Subtotal</span><span id="sum-subtotal"></span></div>
+      <div class="summary-row"><span>Frete</span><span id="sum-frete"></span></div>
+      <div class="summary-row total"><span>Total</span><span id="sum-total"></span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>&copy; <span class="footer-year"></span> Bella's Serva's Boutique Store. Todos os direitos reservados.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="cart.js"></script>
+<script src="main.js"></script>
+<script>
+  if (Cart.itens().length === 0) window.location.href = "carrinho.html";
+
+  document.getElementById("resumo-itens").innerHTML = Cart.itens().map(item => {
+    const produto = PRODUCTS.find(p => p.id === item.produtoId);
+    const preco = produto.precoPromo ?? produto.preco;
+    return `<div class="summary-row"><span>${produto.nome} x${item.quantidade}</span><span>${formatarPreco(preco * item.quantidade)}</span></div>`;
+  }).join("");
+  document.getElementById("sum-subtotal").textContent = formatarPreco(Cart.subtotal());
+  document.getElementById("sum-frete").textContent = Cart.frete() === 0 ? "Grátis" : formatarPreco(Cart.frete());
+  document.getElementById("sum-total").textContent = formatarPreco(Cart.total());
+
+  document.getElementById("form-checkout").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const dados = {
+      nome: document.getElementById("nome").value,
+      endereco: document.getElementById("endereco").value
+    };
+    const link = Cart.linkWhatsAppPedido(dados);
+    window.open(link, "_blank");
+  });
+</script>
+</body>
+</html>

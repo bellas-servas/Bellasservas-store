@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Produtos — Bella's Serva's Boutique Store</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="index.html" class="logo">Bella's <em>Serva's</em></a>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <a href="index.html">Início</a>
+      <a href="produtos.html" class="active">Produtos</a>
+      <a href="sobre.html">Quem Somos</a>
+      <a href="contato.html">Contato</a>
+      <a href="faq.html">FAQ</a>
+    </nav>
+    <div class="header-icons">
+      <a href="https://www.instagram.com/bellas_servas" target="_blank" rel="noopener" aria-label="Instagram">📷</a>
+      <a href="carrinho.html" aria-label="Carrinho de compras">🛍<span class="cart-count">0</span></a>
+      <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="page-header">
+  <div class="container">
+    <div class="breadcrumb">Início / Produtos</div>
+    <h1>Nossa Coleção</h1>
+  </div>
+</div>
+
+<section class="section" style="padding-top:2.5rem;">
+  <div class="container">
+    <div class="filters-bar">
+      <input type="search" id="busca" placeholder="Buscar por nome...">
+      <select id="filtro-categoria">
+        <option value="">Todas as categorias</option>
+      </select>
+      <select id="filtro-tamanho">
+        <option value="">Todos os tamanhos</option>
+      </select>
+      <select id="filtro-cor">
+        <option value="">Todas as cores</option>
+      </select>
+      <select id="filtro-preco">
+        <option value="">Qualquer preço</option>
+        <option value="0-100">Até R$ 100</option>
+        <option value="100-200">R$ 100 a R$ 200</option>
+        <option value="200-350">R$ 200 a R$ 350</option>
+        <option value="350-9999">Acima de R$ 350</option>
+      </select>
+      <button class="filter-chip" id="filtro-favoritos">Somente favoritos</button>
+    </div>
+
+    <div class="product-grid" id="produtos-grid"></div>
+    <div class="empty-state" id="empty-state" style="display:none;">
+      <p>Nenhum produto encontrado com esses filtros.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">Bella's Serva's</div>
+        <p>Moda feminina modesta e elegante, pensada para mulheres que valorizam delicadeza, sofisticação e conforto em cada peça.</p>
+      </div>
+      <div>
+        <h4>Institucional</h4>
+        <ul>
+          <li><a href="sobre.html">Quem Somos</a></li>
+          <li><a href="contato.html">Contato</a></li>
+          <li><a href="faq.html">Perguntas Frequentes</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Políticas</h4>
+        <ul>
+          <li><a href="trocas.html">Política de Trocas</a></li>
+          <li><a href="privacidade.html">Política de Privacidade</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Fale Conosco</h4>
+        <ul>
+          <li><a href="https://wa.me/5591981440163" target="_blank" rel="noopener">WhatsApp: +55 91 98144-0163</a></li>
+          <li><a href="mailto:bellasservas@gmail.com">bellasservas@gmail.com</a></li>
+          <li><a href="https://www.instagram.com/bellas_servas" target="_blank" rel="noopener">Instagram: @bellas_servas</a></li>
+          <li>Seg a Sex, 9h às 18h</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span class="footer-year"></span> Bella's Serva's Boutique Store. Todos os direitos reservados.</span>
+      <span>Feito com carinho para mulheres elegantes.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="cart.js"></script>
+<script src="main.js"></script>
+<script>
+  const grid = document.getElementById("produtos-grid");
+  const emptyState = document.getElementById("empty-state");
+  const selCategoria = document.getElementById("filtro-categoria");
+  const selTamanho = document.getElementById("filtro-tamanho");
+  const selCor = document.getElementById("filtro-cor");
+  const selPreco = document.getElementById("filtro-preco");
+  const inputBusca = document.getElementById("busca");
+  const btnFavoritos = document.getElementById("filtro-favoritos");
+  let somenteFavoritos = false;
+
+  selCategoria.innerHTML += CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join("");
+  const todosTamanhos = [...new Set(PRODUCTS.flatMap(p => p.tamanhos))];
+  selTamanho.innerHTML += todosTamanhos.map(t => `<option value="${t}">${t}</option>`).join("");
+  const todasCores = [...new Set(PRODUCTS.flatMap(p => p.cores))];
+  selCor.innerHTML += todasCores.map(c => `<option value="${c}">${c}</option>`).join("");
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("categoria")) selCategoria.value = params.get("categoria");
+  if (params.get("favoritos")) somenteFavoritos = true;
+
+  function renderizar() {
+    let lista = PRODUCTS.slice();
+
+    if (selCategoria.value) lista = lista.filter(p => p.categoria === selCategoria.value);
+    if (selTamanho.value) lista = lista.filter(p => p.tamanhos.includes(selTamanho.value));
+    if (selCor.value) lista = lista.filter(p => p.cores.includes(selCor.value));
+    if (inputBusca.value.trim()) {
+      const termo = inputBusca.value.trim().toLowerCase();
+      lista = lista.filter(p => p.nome.toLowerCase().includes(termo));
+    }
+    if (selPreco.value) {
+      const [min, max] = selPreco.value.split("-").map(Number);
+      lista = lista.filter(p => {
+        const preco = p.precoPromo ?? p.preco;
+        return preco >= min && preco <= max;
+      });
+    }
+    if (somenteFavoritos) {
+      lista = lista.filter(p => Favorites.eFavorito(p.id));
+    }
+
+    grid.innerHTML = lista.map(cardProdutoHTML).join("");
+    emptyState.style.display = lista.length === 0 ? "block" : "none";
+  }
+
+  [selCategoria, selTamanho, selCor, selPreco].forEach(el => el.addEventListener("change", renderizar));
+  inputBusca.addEventListener("input", renderizar);
+  btnFavoritos.addEventListener("click", () => {
+    somenteFavoritos = !somenteFavoritos;
+    btnFavoritos.classList.toggle("active", somenteFavoritos);
+    renderizar();
+  });
+
+  renderizar();
+</script>
+</body>
+</html>
